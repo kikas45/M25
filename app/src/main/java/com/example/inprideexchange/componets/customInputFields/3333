@@ -1,0 +1,190 @@
+package com.example.inprideexchange.UserLoginComponets
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.inprideexchange.Utils.UtilityImagesSeize
+import com.example.inprideexchange.Utils.UtilityScreenSize
+
+
+@Composable
+fun CustomInputFieldUnderlined(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    autoFocus: Boolean = false,
+    onInteracted: (() -> Unit)? = null
+) {
+
+    val focusRequester = remember { FocusRequester() }
+    val colorScheme = MaterialTheme.colorScheme
+
+    var isFocused by remember { mutableStateOf(false) }
+    var hasBeenFocused by remember { mutableStateOf(false) }
+
+    /* -------------------------
+     * Border Animation
+     * Changes ONLY when text is not empty
+     * ------------------------- */
+
+    val borderColor by animateColorAsState(
+        targetValue = if (value.isNotBlank())
+            colorScheme.primary
+        else
+            colorScheme.outline.copy(alpha = 0.6f),
+        animationSpec = tween(250),
+        label = ""
+    )
+
+    val borderWidth by animateDpAsState(
+        targetValue = 1.2.dp,
+        animationSpec = tween(200),
+        label = ""
+    )
+
+    /* -------------------------
+     * Floating Label Logic
+     * Floats when first focused OR when text exists
+     * ------------------------- */
+
+    val shouldFloat = hasBeenFocused || value.isNotEmpty()
+
+    val labelFontSize by animateFloatAsState(
+        targetValue = if (shouldFloat) 12f else 16f,
+        animationSpec = tween(200),
+        label = ""
+    )
+
+    val labelOffsetY by animateDpAsState(
+        targetValue = if (shouldFloat) (-22).dp else 0.dp,
+        animationSpec = tween(200),
+        label = ""
+    )
+
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) focusRequester.requestFocus()
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+    ) {
+
+        /* -------------------------
+         * Rectangle Border
+         * ------------------------- */
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .border(
+                    width = borderWidth,
+                    color = borderColor,
+                    shape = RoundedCornerShape(6.dp)
+                )
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                BasicTextField(
+                    value = value,
+                    singleLine = true,
+                    onValueChange = {
+                        onInteracted?.invoke()
+                        onValueChange(it)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(focusRequester)
+                        .onFocusChanged {
+                            isFocused = it.isFocused
+                            if (it.isFocused) {
+                                hasBeenFocused = true
+                            }
+                        },
+                    textStyle = TextStyle(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = colorScheme.onSurface
+                    ),
+                    cursorBrush = SolidColor(colorScheme.primary),
+                    decorationBox = { innerTextField ->
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            innerTextField()
+                        }
+                    }
+                )
+
+                if (value.isNotEmpty() && isFocused) {
+                    UtilityImagesSeize.ResponsiveCircularVectorIcon(
+                        imageVector = Icons.Default.Close,
+                        targetSize = 18f,
+                        minSize = 12f,
+                        maxSize = 20f,
+                        backgroundColor = colorScheme.surfaceVariant,
+                        tint = colorScheme.onSurface,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .clickable {
+                                onInteracted?.invoke()
+                                onValueChange("")
+                            }
+                    )
+                }
+            }
+        }
+
+        /* -------------------------
+         * Floating Label (Cut-out effect)
+         * ------------------------- */
+
+        Text(
+            text = label,
+            fontSize = labelFontSize.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (value.isNotEmpty())
+                colorScheme.primary
+            else
+                colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .padding(start = 18.dp)
+                .offset(y = labelOffsetY)
+                .background(colorScheme.background)
+                .padding(horizontal = 6.dp)
+        )
+    }
+}

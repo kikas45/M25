@@ -1,0 +1,199 @@
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.inprideexchange.componets.customPhoneNumber.countryList
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.example.inprideexchange.Utils.UtilityScreenSize
+import com.example.inprideexchange.ui.theme.BrandText
+
+
+@Composable
+fun CountryPhoneInput(
+    phoneNumber: String,
+    onPhoneChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var selectedCountry by remember { mutableStateOf(countryList.first()) }
+
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    Column(modifier = modifier) {
+
+        // -------------------
+        // Country Row (Flag + Name close on left, Icon Right)
+        // -------------------
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    keyboardController?.hide()
+                    expanded = true
+                }
+                .padding(vertical = UtilityScreenSize.adaptiveHeight(12.dp, 16.dp))
+        ) {
+            // Left: Flag + Country Name
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                Text(
+                    text = selectedCountry.flag,
+                    fontSize = UtilityScreenSize.adaptiveFontSize(22.sp, 26.sp)
+                )
+                Spacer(modifier = Modifier.width(UtilityScreenSize.adaptiveWidth(24.dp, 34.dp)))
+                Text(
+                    text = selectedCountry.name,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = UtilityScreenSize.adaptiveFontSize(16.sp, 20.sp),
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
+
+            // Right: Dropdown Icon
+            Icon(
+                imageVector = Icons.Default.ArrowDropDown,
+                contentDescription = "Select Country",
+                modifier = Modifier.align(Alignment.CenterEnd)
+            )
+        }
+
+        Divider(
+            color = BrandText.heroAsh(),
+            thickness = UtilityScreenSize.adaptiveHeight(0.5.dp, 1.dp)
+        )
+        Spacer(modifier = Modifier.height(UtilityScreenSize.adaptiveHeight(25.dp, 30.dp)))
+
+        // -------------------
+        // Dial Code + Phone Input (Aligned)
+        // -------------------
+
+
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom
+        ) {
+
+            // Dial Code
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                Text(
+                    text = selectedCountry.dialCode,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = UtilityScreenSize.adaptiveFontSize(18.sp, 22.sp),
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+                Spacer(modifier = Modifier.height(UtilityScreenSize.adaptiveHeight(7.dp, 6.dp)))
+                Divider(
+                    modifier = Modifier.width(UtilityScreenSize.adaptiveWidth(40.dp, 60.dp)),
+                    thickness = UtilityScreenSize.adaptiveHeight(0.5.dp, 2.dp),
+                    color = BrandText.heroAsh()
+                )
+            }
+
+            // space between dial code and phone number
+            Spacer(modifier = Modifier.width(UtilityScreenSize.adaptiveWidth(12.dp, 18.dp)))
+
+            // Phone Input
+            Box(modifier = Modifier.weight(1f)) {
+                Column {
+
+
+                    BasicTextField(
+                        value = phoneNumber,
+                        onValueChange = { newValue ->
+                            if (newValue.all { it.isDigit() }) onPhoneChange(newValue)
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = UtilityScreenSize.adaptiveFontSize(16.sp, 22.sp),
+                            fontWeight = FontWeight.Medium // match +234
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        decorationBox = { innerTextField ->
+                            if (phoneNumber.isEmpty()) {
+                                Text(
+                                    "Mobile number",
+                                    fontSize = UtilityScreenSize.adaptiveFontSize(18.sp, 22.sp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }else{
+                                Text("", fontSize = UtilityScreenSize.adaptiveFontSize(18.sp, 22.sp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+
+                            innerTextField()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+
+                    Spacer(modifier = Modifier.height(UtilityScreenSize.adaptiveHeight(4.dp, 6.dp)))
+                    Divider(
+                        thickness = UtilityScreenSize.adaptiveHeight(0.5.dp, 2.dp),
+                        color = BrandText.heroAsh()
+                    )
+
+
+                }
+            }
+
+
+
+
+        }
+
+
+
+        // -------------------
+        // Dropdown Menu
+        // -------------------
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            countryList.forEach { country ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            "${country.flag}  ${country.name}",
+                            fontSize = UtilityScreenSize.adaptiveFontSize(16.sp, 20.sp)
+                        )
+                    },
+                    onClick = {
+                        selectedCountry = country
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+

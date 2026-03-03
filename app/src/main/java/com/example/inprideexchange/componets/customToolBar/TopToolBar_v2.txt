@@ -1,0 +1,133 @@
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
+import com.example.inprideexchange.R
+import com.example.inprideexchange.Utils.UtilityImagesSeize
+import com.example.inprideexchange.Utils.UtilityScreenSize
+
+
+@Composable
+fun TopBarFlat(
+    onBack: () -> Unit,
+    backIconPhoneSize: Dp = 26.dp,
+    backIconTabletSize: Dp = 36.dp,
+    showChatIcon: Boolean = false,
+    onChat: (() -> Unit)? = null,
+    helpText: String = "Help",
+    helpPhoneFontSize: TextUnit = 16.sp,
+    helpTabletFontSize: TextUnit = 20.sp,
+    tint: Color = Color.Unspecified
+) {
+    ConstraintLayout(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = UtilityScreenSize.adaptiveHeight(2.dp, 16.dp))
+            .height(40.dp)
+    ) {
+
+        val haptic = LocalHapticFeedback.current
+        val colorScheme = MaterialTheme.colorScheme
+
+        val backBtn = createRef()
+        val helpBtn = createRef()
+
+        val backButtonMargin = UtilityScreenSize.adaptiveMargin(
+            phoneDp = 8.dp,
+            tabletDp = 16.dp
+        )
+
+        val helpTextSeize = UtilityScreenSize.adaptiveMargin(
+            phoneDp = 20.dp,
+            tabletDp = 34.dp
+        )
+
+
+        // ✅ Left back icon box
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .constrainAs(backBtn) {
+                    top.linkTo(parent.top)
+                    start.linkTo(parent.start, margin = backButtonMargin)
+                    bottom.linkTo(parent.bottom)
+                    height = Dimension.fillToConstraints
+
+
+                }
+                .clickable {
+                    onBack()
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            UtilityImagesSeize.ResponsiveCircularIcon(
+                imageRes = R.drawable.ic_back_arrow,
+
+                // ✅ Phone + Tablet explicit icon size
+                targetSize = UtilityScreenSize.adaptiveHeight(
+                    phoneDp = backIconPhoneSize,
+                    tabletDp = backIconTabletSize
+                ).value,
+
+                minSize = backIconPhoneSize.value,
+                maxSize = backIconTabletSize.value,
+
+                backgroundColor = Color.Transparent,
+                tint = if (tint == Color.Unspecified) colorScheme.primary else tint,
+                contentDescription = "Back"
+            )
+        }
+
+
+        // ✅ Right-side help/chat
+        if (showChatIcon) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .constrainAs(helpBtn) {
+                        top.linkTo(parent.top)
+                        end.linkTo(parent.end, margin = helpTextSeize)
+                        bottom.linkTo(parent.bottom)
+                        height = Dimension.fillToConstraints
+                        //  width = Dimension.fillToConstraints
+                    }
+                    .clickable {
+                        onChat?.invoke()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = helpText,
+                    color = colorScheme.primary,
+
+                    // ✅ FIXED FONT SIZE (Phone + Tablet)
+                    fontSize = UtilityScreenSize.adaptiveFontSize(
+                        phoneSp = helpPhoneFontSize,
+                        tabletSp = helpTabletFontSize
+                    ),
+
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Normal,
+
+
+                    )
+            }
+        }
+
+    }
+
+}
+

@@ -1,0 +1,32 @@
+<!-- res/drawable/person_passport.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Outer Circle (passport photo frame) -->
+    <path
+        android:fillColor="#FFCCCCCC"
+        android:pathData="M60,0
+                          C93.137,0 120,26.863 120,60
+                          C120,93.137 93.137,120 60,120
+                          C26.863,120 0,93.137 0,60
+                          C0,26.863 26.863,0 60,0z"/>
+
+    <!-- Head -->
+    <path
+        android:fillColor="#FF888888"
+        android:pathData="M60,25
+                          C70,25 78,33 78,43
+                          C78,53 70,61 60,61
+                          C50,61 42,53 42,43
+                          C42,33 50,25 60,25z"/>
+
+    <!-- Shoulders -->
+    <path
+        android:fillColor="#FF888888"
+        android:pathData="M30,80
+                          C30,65 90,65 90,80
+                          C90,95 30,95 30,80z"/>
+</vector>

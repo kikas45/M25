@@ -1,0 +1,255 @@
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.inprideexchange.R
+import com.example.inprideexchange.Utils.Utility
+import com.example.inprideexchange.Utils.UtilityImagesSeize
+import com.example.inprideexchange.Utils.UtilityScreenSize
+
+
+@Composable
+fun TopBarFlat(
+    onBack: () -> Unit,
+
+    // ✅ Icon sizes should also follow phone/tablet explicitly
+    backIconPhoneSize: Dp = 26.dp,
+    backIconTabletSize: Dp = 36.dp,
+
+    showChatIcon: Boolean = false,
+    onChat: (() -> Unit)? = null,
+
+    helpText: String = "Help",
+
+    // ✅ Font sizes now explicit
+    helpPhoneFontSize: TextUnit = 16.sp,
+    helpTabletFontSize: TextUnit = 20.sp,
+
+    tint: Color = Color.Unspecified
+) {
+    val haptic = LocalHapticFeedback.current
+    val colorScheme = MaterialTheme.colorScheme
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(
+                UtilityScreenSize.adaptiveHeight(
+                    phoneDp = 50.dp,
+                    tabletDp = 60.dp
+                )
+            ),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        // ✅ Left back icon box
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .aspectRatio(1f)
+                .offset(x = (-8).dp)
+                .clickable(
+                    interactionSource = null,
+                    indication = null
+                ) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onBack()
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            UtilityImagesSeize.ResponsiveCircularIcon(
+                imageRes = R.drawable.ic_back_arrow,
+
+                // ✅ Phone + Tablet explicit icon size
+                targetSize = UtilityScreenSize.adaptiveHeight(
+                    phoneDp = backIconPhoneSize,
+                    tabletDp = backIconTabletSize
+                ).value,
+
+                minSize = backIconPhoneSize.value,
+                maxSize = backIconTabletSize.value,
+
+                backgroundColor = Color.Transparent,
+                tint = if (tint == Color.Unspecified) colorScheme.primary else tint,
+                contentDescription = "Back"
+            )
+        }
+
+        // ✅ Right-side help/chat
+        if (showChatIcon) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .wrapContentWidth()
+                    .clickable(
+                        interactionSource = null,
+                        indication = null
+                    ) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onChat?.invoke()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = helpText,
+                    color = colorScheme.primary,
+
+                    // ✅ FIXED FONT SIZE (Phone + Tablet)
+                    fontSize = UtilityScreenSize.adaptiveFontSize(
+                        phoneSp = helpPhoneFontSize,
+                        tabletSp = helpTabletFontSize
+                    ),
+
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Normal,
+
+                    // ✅ FIXED PADDING (XML-STYLE, NO SCALING)
+                    modifier = Modifier.padding(
+                        start = 20.dp,
+                        end = 20.dp,
+                        bottom = 4.dp
+                    )
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.size(70.dp))
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+@Composable
+fun TopBarFlat(
+    onBack: () -> Unit,
+    backIconTargetSize: Float = 26f,
+    backIconMinSize: Float = 18f,
+    backIconMaxSize: Float = 39f,
+    showChatIcon: Boolean = false,
+    onChat: (() -> Unit)? = null,
+    helpText: String = "Help",
+    baseFontSize: Float = 16f,
+    minSp: Float = 13f,
+    maxSp: Float = 20f,
+    tint: Color = Color.Unspecified
+) {
+    val haptic = LocalHapticFeedback.current
+    val colorScheme = MaterialTheme.colorScheme
+
+    // Back button interaction
+//    val backInteraction = remember { MutableInteractionSource() }
+//    val isBackPressed by backInteraction.collectIsPressedAsState()
+//    val backBg by animateColorAsState(
+//       // targetValue = if (isBackPressed) colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
+//        targetValue = if (isBackPressed) Color.Transparent.copy(alpha = 0.12f) else Color.Transparent,
+//        label = "backPressAnim"
+//    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(Utility.adaptiveHeight(phoneDp = 80.dp, tabletDp = 90.dp)),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        // Left back icon box
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .aspectRatio(1f)
+                .offset(x = (-8).dp)
+               // .background(backBg)
+                .clickable(
+                   // interactionSource = backInteraction,
+                    interactionSource = null,
+                    indication = null
+                ) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onBack()
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Utility.ResponsiveCircularIcon(
+                imageRes = R.drawable.ic_back_arrow,
+                targetSize = backIconTargetSize,
+                minSize = backIconMinSize,
+                maxSize = backIconMaxSize,
+                backgroundColor = Color.Transparent,
+                tint = if (tint == Color.Unspecified) colorScheme.primary else tint,
+                contentDescription = "Back"
+            )
+        }
+
+        // Right-side help/chat
+        if (showChatIcon) {
+//            val chatInteraction = remember { MutableInteractionSource() }
+//            val isChatPressed by chatInteraction.collectIsPressedAsState()
+//            val chatBg by animateColorAsState(
+//              //  targetValue = if (isChatPressed) colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
+//                targetValue = if (isChatPressed) Color.Transparent.copy(alpha = 0.12f) else Color.Transparent,
+//                label = "chatPressAnim"
+//            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .wrapContentWidth()
+                   // .background(chatBg)
+                    .clickable(
+                      //  interactionSource = chatInteraction,
+                        interactionSource = null,
+                        indication = null
+                    ) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onChat?.invoke()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = helpText,
+                    color = colorScheme.primary,
+                    fontSize = Utility.responsiveFontSize(baseFontSize, minSp, maxSp),
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Normal,
+                    modifier = Modifier.padding(
+                        start = Utility.responsivePaddingDP(20f),
+                        end = Utility.responsivePaddingDP(20f),
+                        bottom = Utility.responsivePaddingDP(4f)
+                    )
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.size(70.dp))
+        }
+    }
+}
+*/

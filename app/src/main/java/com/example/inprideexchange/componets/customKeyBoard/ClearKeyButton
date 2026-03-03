@@ -1,0 +1,118 @@
+package com.example.inprideexchange.componets.customKeyBoard
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.inprideexchange.Utils.UtilityScreenSize
+import com.example.inprideexchange.ui.theme.AppShapes
+
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ClearKeyButton(
+    modifier: Modifier,
+    onClear: () -> Unit,
+    onClearAll: () -> Unit
+) {
+    val haptic = LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val colorScheme = MaterialTheme.colorScheme
+
+    val isLight = colorScheme.background.luminance() > 0.5f
+
+    if (isLight) {
+        // ---------- LIGHT THEME ----------
+        val buttonColor by animateColorAsState(
+            targetValue = if (isPressed)
+                colorScheme.secondary.copy(alpha = 0.5f)
+            else
+                colorScheme.surfaceVariant,
+            label = "ClearButtonPress"
+        )
+
+        Box(
+            modifier = modifier
+                .background(buttonColor)
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(color = colorScheme.error.copy(alpha = 0.3f)),
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onClear()
+                    },
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onClearAll()
+                    }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "⌫",
+                fontWeight = FontWeight.Medium,
+                fontSize = UtilityScreenSize.adaptiveFontSize(phoneSp = 21.sp, tabletSp = 28.sp),
+                color = colorScheme.onSurface,
+            )
+        }
+
+    } else {
+        // ---------- DARK THEME ----------
+        val boxBg by animateColorAsState(
+            targetValue = if (isPressed)
+                colorScheme.onSurface.copy(alpha = 0.45f) // stronger pressed dim
+            else
+                colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            label = "ClearButtonBackground"
+        )
+
+        val boxBorder = colorScheme.onSurface.copy(alpha = 0.25f)
+
+        Box(
+            modifier = modifier
+                .clip(AppShapes.Rounded12)
+                .background(boxBg)
+                .border(width = 1.dp, color = boxBorder, shape = AppShapes.Rounded12)
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(color = colorScheme.error.copy(alpha = 0.35f)), // stronger ripple
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onClear()
+                    },
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onClearAll()
+                    }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "⌫",
+                fontWeight = FontWeight.Medium,
+                fontSize = UtilityScreenSize.adaptiveFontSize(phoneSp = 21.sp, 28.sp),
+                color = colorScheme.primary,
+            )
+        }
+    }
+}
+

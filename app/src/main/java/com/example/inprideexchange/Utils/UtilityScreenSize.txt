@@ -1,0 +1,116 @@
+
+class UtilityScreenSize {
+
+    companion object {
+
+
+        // ✅ The new sets ups ..
+        // ✅ The new sets ups ..
+        // ✅ The new sets ups ..
+        @Composable
+        fun adaptiveFontSize(
+            phoneSp: TextUnit = 16.sp,   // Normal phones (Infinix, Tecno, Samsung A)
+            tabletSp: TextUnit = 20.sp   // Tablets only
+        ): TextUnit {
+            val config = LocalConfiguration.current
+
+            return if (config.smallestScreenWidthDp >= 720) {
+                tabletSp
+            } else {
+                phoneSp
+            }
+        }
+
+
+
+
+        @Composable
+        fun adaptiveBorder(
+            phoneDp: Dp = 1.dp,     // Normal phones (Infinix, Tecno, Samsung A)
+            tabletDp: Dp = 1.5.dp   // Tablets only
+        ): Dp {
+            val config = LocalConfiguration.current
+
+            return if (config.smallestScreenWidthDp >= 720) {
+                tabletDp
+            } else {
+                phoneDp
+            }
+        }
+
+
+
+        @Composable
+        fun adaptiveWidthFraction(
+            phoneFraction: Float = 1f,    // Normal phones = full width
+            tabletFraction: Float = 0.85f // Tablets = slightly narrower, centered UI
+        ): Float {
+            val config = LocalConfiguration.current
+
+            return if (config.smallestScreenWidthDp >= 720) {
+                tabletFraction
+            } else {
+                phoneFraction
+            }
+        }
+
+
+
+        @Composable
+        fun adaptiveHeight(
+            phoneDp: Dp = 48.dp,
+            tabletDp: Dp = 64.dp
+        ): Dp {
+            val config = LocalConfiguration.current
+
+            return if (config.smallestScreenWidthDp >= 720) {
+                tabletDp
+            } else {
+                phoneDp
+            }
+        }
+
+
+        @Composable
+        fun adaptiveScale(
+            phoneF: Float = 0.48f,
+            tabletF: Float = 0.64f
+        ): Float {
+            val config = LocalConfiguration.current
+
+            return if (config.smallestScreenWidthDp >= 720) {
+                tabletF
+            } else {
+                phoneF
+            }
+        }
+
+
+        @Composable
+        fun adaptiveWidth(
+            phoneDp: Dp,             // Normal phones (Infinix, Tecno, Samsung A)
+            tabletDp: Dp = phoneDp  // Optional tablet override
+        ): Dp {
+            val config = LocalConfiguration.current
+            return if (config.smallestScreenWidthDp >= 720) tabletDp else phoneDp
+        }
+
+
+        @Composable
+        fun adaptiveMargin(
+            phoneDp: Dp = 8.dp,      // Default margin for phones
+            tabletDp: Dp = 16.dp    // Default margin for tablets
+        ): Dp {
+            val config = LocalConfiguration.current
+            return if (config.smallestScreenWidthDp >= 720) {
+                tabletDp
+            } else {
+                phoneDp
+            }
+        }
+
+
+    }
+}
+
+

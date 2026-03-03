@@ -1,0 +1,93 @@
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.inprideexchange.Utils.UtilityScreenSize
+import com.example.inprideexchange.componets.customKeyBoard.ClearKeyButton
+import com.example.inprideexchange.componets.customKeyBoard.KeypadButton
+import com.example.inprideexchange.ui.theme.AppShapes
+
+@Composable
+fun CustomNumericKeypad(
+    modifier: Modifier = Modifier,
+    onNumber: (String) -> Unit,
+    onClear: () -> Unit,
+    onClearAll: () -> Unit,
+    onDone: () -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+           // .background(colorScheme.surfaceBright.copy(alpha = 0.095f))
+            .background(_root_ide_package_.androidx.compose.ui.graphics.Color.Transparent)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            // NOTE: Utility, AppShapes, KeypadButton, ClearKeyButton must be defined in your project
+            val buttonModifier = Modifier
+                .padding(UtilityScreenSize.adaptiveWidth(phoneDp = 6.dp, 8.dp))
+                .weight(1f)
+               // .height(Utility.responsiveHeight(baseHeight = 60f, 45f, 70f))
+                .height(UtilityScreenSize.adaptiveHeight(phoneDp = 43.dp, tabletDp = 65.dp))
+                .clip(AppShapes.Rounded12)
+
+            Text(
+                text = "\uD83D\uDEE1️  Secure Numeric Keypad",
+                fontSize = UtilityScreenSize.adaptiveFontSize(phoneSp = 12.sp, tabletSp = 18.sp),
+                letterSpacing = 2.sp,
+                fontFamily = FontFamily.SansSerif,
+                color = colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = UtilityScreenSize.adaptiveHeight(phoneDp = 4.dp, tabletDp = 7.dp), top = UtilityScreenSize.adaptiveHeight(phoneDp = 8.dp, 10.dp))
+            )
+
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                KeypadButton("1", buttonModifier, onNumber)
+                KeypadButton("2", buttonModifier, onNumber)
+                KeypadButton("3", buttonModifier, onNumber)
+            }
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                KeypadButton("4", buttonModifier, onNumber)
+                KeypadButton("5", buttonModifier, onNumber)
+                KeypadButton("6", buttonModifier, onNumber)
+            }
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                KeypadButton("7", buttonModifier, onNumber)
+                KeypadButton("8", buttonModifier, onNumber)
+                KeypadButton("9", buttonModifier, onNumber)
+            }
+
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                // empty space box
+                Box(
+                    modifier = Modifier
+                        .padding(0.dp)
+                        .weight(1f)
+                        .height(0.dp)
+                )
+
+                // clear keyboard
+                KeypadButton("0", buttonModifier, onNumber)
+
+                ClearKeyButton(
+                    modifier = buttonModifier,
+                    onClear = onClear,
+                    onClearAll = onClearAll
+                )
+            }
+        }
+    }
+}
